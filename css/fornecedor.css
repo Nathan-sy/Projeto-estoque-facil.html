@@ -223,7 +223,65 @@ body {
     color: #07849e;
     text-decoration: underline;
 }
+.db-status-badge {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1000;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.92);
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(6px);
+            transition: all 0.25s ease;
+            user-select: none;
+        }
 
+        .db-status-badge .db-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #f59e0b;
+            flex-shrink: 0;
+        }
+
+        /* Estado: Verificando */
+        .db-status-badge[data-status="checking"] .db-dot {
+            background-color: #f59e0b;
+            animation: pulse-dot 1.2s infinite ease-in-out;
+        }
+
+        /* Estado: Conectado */
+        .db-status-badge[data-status="connected"] {
+            border-color: #bbf7d0;
+            background: rgba(240, 253, 244, 0.95);
+            color: #166534;
+        }
+
+        .db-status-badge[data-status="connected"] .db-dot {
+            background-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        /* Estado: Erro */
+        .db-status-badge[data-status="error"] {
+            border-color: #fecaca;
+            background: rgba(254, 242, 242, 0.95);
+            color: #991b1b;
+        }
+
+        .db-status-badge[data-status="error"] .db-dot {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        }
 /* RODAPÉ */
 
 footer {
