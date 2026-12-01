@@ -7,6 +7,42 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        #status-conexao-supabase {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        #icone-status-supabase {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background: #9ca3af;
+        }
+
+        #mensagem-login {
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px 0 12px;
+            min-height: 18px;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
 
@@ -100,5 +136,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../javaScript/conectar.js"></script>
     <script src="../javaScript/login.js"></script>
+  
 </body>
 </html>

@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -19,70 +21,8 @@ body {
     padding: 30px 15px;
 }
 
-/* INDICADOR DE CONEXÃO NO CANTO SUPERIOR ESQUERDO */
-.db-status-badge {
-    position: fixed;
-    top: 16px;
-    left: 16px;
-    z-index: 1000;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.92);
-    color: #334155;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    backdrop-filter: blur(6px);
-    transition: all 0.25s ease;
-    user-select: none;
-}
-
-.db-status-badge .db-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #f59e0b;
-    flex-shrink: 0;
-}
-
-.db-status-badge[data-status="checking"] .db-dot {
-    background-color: #f59e0b;
-    animation: pulse-dot 1.2s infinite ease-in-out;
-}
-
-.db-status-badge[data-status="connected"] {
-    border-color: #bbf7d0;
-    background: rgba(240, 253, 244, 0.95);
-    color: #166534;
-}
-
-.db-status-badge[data-status="connected"] .db-dot {
-    background-color: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-}
-
-.db-status-badge[data-status="error"] {
-    border-color: #fecaca;
-    background: rgba(254, 242, 242, 0.95);
-    color: #991b1b;
-}
-
-.db-status-badge[data-status="error"] .db-dot {
-    background-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
-}
-
-@keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
-}
-
 /* CONTAINER */
+
 .register-container {
     background: #ffffff;
     width: 100%;
@@ -93,6 +33,7 @@ body {
 }
 
 /* LOGO */
+
 .logo-area {
     text-align: center;
     margin-bottom: 28px;
@@ -124,6 +65,7 @@ body {
 }
 
 /* TÍTULO */
+
 .welcome {
     margin-bottom: 23px;
 }
@@ -139,32 +81,8 @@ body {
     font-size: 13px;
 }
 
-/* FEEDBACK */
-#form-feedback {
-    font-size: 13px;
-    font-weight: 500;
-    margin-bottom: 14px;
-    border-radius: 9px;
-    transition: all 0.2s ease;
-}
-
-#form-feedback:not(:empty) {
-    padding: 10px 13px;
-}
-
-#form-feedback.success {
-    background: #f0fdf4;
-    color: #166534;
-    border: 1px solid #bbf7d0;
-}
-
-#form-feedback.error {
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
-}
-
 /* FORMULÁRIO */
+
 .register-form {
     display: flex;
     flex-direction: column;
@@ -183,7 +101,8 @@ body {
     margin-bottom: 8px;
 }
 
-.input-group input {
+.input-group input,
+.input-group select {
     width: 100%;
     height: 46px;
     border: 1px solid #dce9ed;
@@ -194,15 +113,63 @@ body {
     outline: none;
     transition: 0.3s;
     color: #345461;
+    background-color: #ffffff;
 }
 
-.input-group input:focus {
+.input-group input:focus,
+.input-group select:focus {
     border-color: #079fbd;
     box-shadow: 0 0 0 3px rgba(7, 159, 189, 0.10);
 }
 
 .input-group input::placeholder {
     color: #a2b3b9;
+}
+
+.input-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23345461' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 15px;
+}
+
+.input-group select:hover {
+    border-color: #b7d2da;
+}
+
+.input-group select:invalid {
+    color: #a2b3b9;
+}
+
+.input-group select option {
+    color: #345461;
+    background-color: #ffffff;
+}
+
+/* ESTADO E UF LADO A LADO NO DESKTOP */
+
+.state-uf-row {
+    display: flex;
+    gap: 12px;
+}
+
+.input-group:has(#estado),
+.input-group:has(#uf) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.input-group:has(#uf) {
+    flex: 0 0 110px;
+}
+
+#uf {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .input-group small {
@@ -212,6 +179,7 @@ body {
 }
 
 /* BOTÃO */
+
 .register-button {
     width: 100%;
     height: 49px;
@@ -226,17 +194,13 @@ body {
     margin-top: 5px;
 }
 
-.register-button:hover:not(:disabled) {
+.register-button:hover {
     background: #07849e;
     transform: translateY(-2px);
 }
 
-.register-button:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
+/* LINK DE LOGIN */
 
-/* LINK DE VOLTAR */
 .login-link {
     text-align: center;
     margin-top: 23px;
@@ -261,6 +225,7 @@ body {
 }
 
 /* RODAPÉ */
+
 footer {
     text-align: center;
     color: #a4b4b9;
@@ -269,6 +234,7 @@ footer {
 }
 
 /* RESPONSIVIDADE */
+
 @media (max-width: 480px) {
     .register-container {
         padding: 28px 22px;
@@ -276,5 +242,9 @@ footer {
 
     .welcome h2 {
         font-size: 21px;
+    }
+
+    .input-group:has(#uf) {
+        flex: 1 1 auto;
     }
 }
