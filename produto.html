@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Cadastro de Produtos</title>
+    <link rel="stylesheet" href="produto.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .image-preview-box {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px dashed #c8dce2;
+            border-radius: 10px;
+            background: #f8fcfe;
+            text-align: center;
+        }
+
+        .image-preview-box.visible {
+            display: block;
+        }
+
+        .image-preview-box img {
+            max-width: 100%;
+            max-height: 150px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .image-preview-error {
+            color: #991b1b;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- INDICADOR DE CONEXÃO SUPABASE (CANTO SUPERIOR ESQUERDO) -->
+    <div id="conections-status"
+         class="db-status-badge"
+         data-status="checking"
+         role="status"
+         aria-live="polite"
+         title="Verificando conexão com o Supabase...">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="15" height="15"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="db-dot" aria-hidden="true"></span>
+        <span id="status-text">Conectando...</span>
+    </div>
+
+    <main class="register-container">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CADASTRO DE PRODUTOS</p>
+        </div>
+
+        <!-- TÍTULO -->
+        <div class="welcome">
+            <h2>Novo produto</h2>
+            <p>Preencha as informações para adicionar ao estoque.</p>
+        </div>
+
+        <div id="form-feedback" role="alert" aria-live="polite"></div>
+
+        <!-- FORMULÁRIO -->
+        <form class="register-form" id="product-form">
+
+            <div class="input-group">
+                <label for="produto">Nome do produto</label>
+                <input
+                    type="text"
+                    id="produto"
+                    name="produto"
+                    placeholder="Ex.: Dipirona 500mg ou Caixa Organizadora"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="quantidade">Quantidade</label>
+                <input
+                    type="number"
+                    id="quantidade"
+                    name="quantidade"
+                    placeholder="0"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="lote">Lote</label>
+                <input
+                    type="text"
+                    id="lote"
+                    name="lote"
+                    placeholder="Ex.: LT-2026-01"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="validade">Validade</label>
+                <input
+                    type="date"
+                    id="validade"
+                    name="validade"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="id_fornecedor">Fornecedor</label>
+                <select id="id_fornecedor" name="id_fornecedor" required>
+                    <option value="" disabled selected>Buscando fornecedores cadastrados...</option>
+                </select>
+                <small>Lista carregada diretamente da tabela <strong>fornecedor</strong> no Supabase.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="preco">Preço (R$)</label>
+                <input
+                    type="number"
+                    id="preco"
+                    name="preco"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                    inputmode="decimal"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="imagem">URL da imagem do produto</label>
+                <input
+                    type="url"
+                    id="imagem"
+                    name="imagem"
+                    placeholder="https://exemplo.com/imagem-produto.jpg"
+                    autocomplete="off"
+                >
+                <small>Opcional. Cole o link direto de uma imagem (PNG, JPG ou WEBP).</small>
+
+                <div id="image-preview-box" class="image-preview-box" aria-live="polite">
+                    <img id="image-preview" alt="Pré-visualização do produto">
+                    <p id="image-preview-error" class="image-preview-error"></p>
+                </div>
+            </div>
+
+            <!-- BOTÃO DE CADASTRO -->
+            <button type="submit" class="register-button" id="submit-btn">
+                Cadastrar produto
+            </button>
+
+        </form>
+
+        <!-- VOLTAR -->
+        <div class="login-link">
+            <p>Deseja voltar para a tela inicial?</p>
+            <a href="login.html">Voltar para o login</a>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="conectar.js"></script>
+
+    <script>
+        const TABELA_PRODUTO = 'produtos';
+        const TABELA_FORNECEDOR = 'fornecedor';
+
+        const statusBadgeEl = document.getElementById('conections-status');
+        const statusTextEl = document.getElementById('status-text');
+        const feedbackEl = document.getElementById('form-feedback');
+        const formEl = document.getElementById('product-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        const produtoInput = document.getElementById('produto');
+        const quantidadeInput = document.getElementById('quantidade');
+        const loteInput = document.getElementById('lote');
+        const validadeInput = document.getElementById('validade');
+        const fornecedorSelect = document.getElementById('id_fornecedor');
+        const precoInput = document.getElementById('preco');
+        const imagemInput = document.getElementById('imagem');
+        const previewBoxEl = document.getElementById('image-preview-box');
+        const previewImgEl = document.getElementById('image-preview');
+        const previewErrorEl = document.getElementById('image-preview-error');
+
+        function atualizarPreviaImagem() {
+            const url = imagemInput.value.trim();
+
+            if (!url) {
+                previewBoxEl.classList.remove('visible');
+                previewImgEl.removeAttribute('src');
+                previewImgEl.style.display = 'none';
+                previewErrorEl.textContent = '';
+                return;
+            }
+
+            try {
+                const parsed = new URL(url);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                    throw new Error('Protocolo inválido');
+                }
+                previewBoxEl.classList.add('visible');
+                previewErrorEl.textContent = '';
+                previewImgEl.style.display = 'block';
+                previewImgEl.src = url;
+            } catch {
+                previewBoxEl.classList.add('visible');
+                previewImgEl.style.display = 'none';
+                previewImgEl.removeAttribute('src');
+                previewErrorEl.textContent = 'URL inválida. Use um endereço que comece com http:// ou https://.';
+            }
+        }
+
+        imagemInput.addEventListener('input', atualizarPreviaImagem);
+
+        previewImgEl.addEventListener('error', () => {
+            if (!imagemInput.value.trim()) return;
+            previewImgEl.style.display = 'none';
+            previewErrorEl.textContent = 'Não foi possível carregar a imagem dessa URL.';
+        });
+
+        previewImgEl.addEventListener('load', () => {
+            previewErrorEl.textContent = '';
+            previewImgEl.style.display = 'block';
+        });
+
+        function setFeedback(tipo, mensagem) {
+            feedbackEl.className = tipo || '';
+            feedbackEl.textContent = mensagem || '';
+        }
+
+        function atualizarStatusConexao(estado, texto, detalhe) {
+            statusBadgeEl.dataset.status = estado;
+            statusTextEl.textContent = texto;
+            statusBadgeEl.title = detalhe;
+        }
+
+        async function carregarFornecedores() {
+            fornecedorSelect.disabled = true;
+            fornecedorSelect.innerHTML = '<option value="" disabled selected>Buscando fornecedores cadastrados...</option>';
+
+            if (typeof _supabase === 'undefined') {
+                fornecedorSelect.innerHTML = '<option value="" disabled selected>Cliente _supabase não encontrado</option>';
+                return;
+            }
+
+            try {
+                const { data, error } = await _supabase
+                    .from(TABELA_FORNECEDOR)
+                    .select('id_fornecedor, nome, cnpj')
+                    .order('nome', { ascending: true });
+
+                if (error) {
+                    fornecedorSelect.innerHTML = '<option value="" disabled selected>Erro ao carregar fornecedores</option>';
+                    setFeedback('error', `Não foi possível carregar os fornecedores: ${error.message}`);
+                    return;
+                }
+
+                if (!data || data.length === 0) {
+                    fornecedorSelect.innerHTML = '<option value="" disabled selected>Nenhum fornecedor cadastrado na tabela</option>';
+                    return;
+                }
+
+                fornecedorSelect.innerHTML = '<option value="" disabled selected>Selecione um fornecedor</option>';
+
+                for (const fornecedor of data) {
+                    const option = document.createElement('option');
+                    option.value = String(fornecedor.id_fornecedor);
+                    option.textContent = fornecedor.cnpj
+                        ? `${fornecedor.nome} (${fornecedor.cnpj})`
+                        : fornecedor.nome;
+                    fornecedorSelect.appendChild(option);
+                }
+
+                fornecedorSelect.disabled = false;
+            } catch (err) {
+                fornecedorSelect.innerHTML = '<option value="" disabled selected>Erro de conexão com fornecedores</option>';
+                setFeedback('error', `Erro ao buscar fornecedores: ${err.message}`);
+            }
+        }
+
+        async function verificarConexao() {
+            try {
+                if (typeof _supabase === 'undefined') {
+                    atualizarStatusConexao(
+                        'error',
+                        'Desconectado',
+                        'Cliente _supabase não encontrado em conectar.js'
+                    );
+                    return;
+                }
+
+                const { error } = await _supabase
+                    .from(TABELA_PRODUTO)
+                    .select('produto', { head: true, count: 'exact' });
+
+                if (error) {
+                    atualizarStatusConexao(
+                        'error',
+                        'Erro no banco',
+                        `Conexão limitada ou erro de permissão: ${error.message}`
+                    );
+                } else {
+                    atualizarStatusConexao(
+                        'connected',
+                        'Supabase online',
+                        'Conectado às tabelas produtos e fornecedor no Supabase.'
+                    );
+                }
+            } catch (err) {
+                atualizarStatusConexao(
+                    'error',
+                    'Sem conexão',
+                    'Erro ao conectar ao Supabase.'
+                );
+            }
+        }
+
+        function normalizarIdFornecedor(valor) {
+            if (/^\d+$/.test(valor)) {
+                return Number.parseInt(valor, 10);
+            }
+            return valor;
+        }
+
+        verificarConexao();
+        carregarFornecedores();
+
+        formEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            setFeedback('', '');
+
+            const quantidade = Number.parseInt(quantidadeInput.value, 10);
+            const preco = Number.parseFloat(precoInput.value);
+            const imagemUrl = imagemInput.value.trim();
+
+            if (!fornecedorSelect.value) {
+                setFeedback('error', 'Selecione um fornecedor cadastrado.');
+                fornecedorSelect.focus();
+                return;
+            }
+
+            if (Number.isNaN(quantidade) || quantidade < 0) {
+                setFeedback('error', 'Informe uma quantidade válida (0 ou maior).');
+                quantidadeInput.focus();
+                return;
+            }
+
+            if (Number.isNaN(preco) || preco < 0) {
+                setFeedback('error', 'Informe um preço válido.');
+                precoInput.focus();
+                return;
+            }
+
+            if (imagemUrl) {
+                try {
+                    const parsed = new URL(imagemUrl);
+                    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                        throw new Error('Protocolo inválido');
+                    }
+                } catch {
+                    setFeedback('error', 'Informe uma URL de imagem válida (http:// ou https://).');
+                    imagemInput.focus();
+                    return;
+                }
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Cadastrando...';
+
+            try {
+                const novoProduto = {
+                    produto: produtoInput.value.trim(),
+                    quantidade,
+                    validade: validadeInput.value,
+                    lote: loteInput.value.trim(),
+                    id_fornecedor: normalizarIdFornecedor(fornecedorSelect.value),
+                    preco,
+                    imagem: imagemUrl || null,
+                };
+
+                const { error } = await _supabase
+                    .from(TABELA_PRODUTO)
+                    .insert([novoProduto]);
+
+                if (error) {
+                    setFeedback('error', `Erro ao salvar na tabela produtos: ${error.message}`);
+                    return;
+                }
+
+                setFeedback('success', 'Produto cadastrado com sucesso!');
+                formEl.reset();
+                atualizarPreviaImagem();
+                await carregarFornecedores();
+            } catch (err) {
+                setFeedback('error', `Erro inesperado: ${err.message}`);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Cadastrar produto';
+            }
+        });
+    </script>
+</body>
+</html>
