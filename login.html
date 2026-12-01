@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        #status-conexao-supabase {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        #icone-status-supabase {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background: #9ca3af;
+        }
+
+        #mensagem-login {
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px 0 12px;
+            min-height: 18px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-conexao-supabase" aria-live="polite">
+        <span id="icone-status-supabase"></span>
+        <span id="texto-status-supabase">Testando...</span>
+    </div>
+
+    <main class="login-container">
+
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CONTROLE DE ESTOQUE INTELIGENTE</p>
+        </div>
+
+        <div class="welcome">
+            <h2>Bem-vindo de volta!</h2>
+            <p>Entre com seus dados para acessar sua conta.</p>
+        </div>
+
+        <form class="login-form" id="login-form">
+
+            <div class="input-group">
+                <label for="login">Login</label>
+                <input
+                    type="text"
+                    id="login"
+                    name="login"
+                    placeholder="Digite seu login"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Senha</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    required
+                >
+            </div>
+
+            <a href="#" class="forgot-password">
+                Esqueceu sua senha?
+            </a>
+
+            <p id="mensagem-login" aria-live="polite"></p>
+
+            <button type="submit" class="login-button" id="btn-entrar">
+                Entrar na conta
+            </button>
+
+        </form>
+
+        <div class="divider">
+            <span>OU</span>
+        </div>
+
+        <div class="register-area">
+            <p>Ainda não possui uma conta?</p>
+
+            <button class="register-button" type="button"
+                    onclick="window.location.href='cadastro.html'">
+                Criar uma conta
+            </button>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="conectar.js"></script>
+    <script>
+        (async function inicializarLogin() {
+            const icone = document.getElementById('icone-status-supabase');
+            const texto = document.getElementById('texto-status-supabase');
+            const form = document.getElementById('login-form');
+            const mensagem = document.getElementById('mensagem-login');
+            const btnEntrar = document.getElementById('btn-entrar');
+
+            function setStatus(conectado, detalhe = '') {
+                if (conectado) {
+                    icone.style.background = '#16a34a';
+                    texto.textContent = 'Conectado';
+                    texto.style.color = '#15803d';
+                } else {
+                    icone.style.background = '#dc2626';
+                    texto.textContent = detalhe ? `Desconectado (${detalhe})` : 'Desconectado';
+                    texto.style.color = '#b91c1c';
+                }
+            }
+
+            function mostrarMensagem(textoMsg, erro = true) {
+                mensagem.textContent = textoMsg;
+                mensagem.style.color = erro ? '#dc2626' : '#15803d';
+            }
+
+            if (typeof _supabase === 'undefined') {
+                setStatus(false, 'cliente');
+                return;
+            }
+
+            // 1. Testa a conexão inicial com a tabela usuario
+            try {
+                const { error } = await _supabase
+                    .from('usuario')
+                    .select('*')
+                    .limit(1);
+
+                if (error) {
+                    console.error('Erro ao testar tabela usuario:', error);
+                    setStatus(false, error.code || 'erro');
+                } else {
+                    setStatus(true);
+                }
+            } catch (err) {
+                console.error('Falha na conexão com Supabase:', err);
+                setStatus(false, 'rede');
+            }
+
+            // 2. Consulta login e senha na tabela usuario ao submeter o formulário
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+
+                const loginValor = document.getElementById('login').value.trim();
+                const senhaValor = document.getElementById('password').value;
+
+                if (!loginValor || !senhaValor) {
+                    mostrarMensagem('Preencha o login e a senha.');
+                    return;
+                }
+
+                btnEntrar.disabled = true;
+                btnEntrar.textContent = 'Entrando...';
+                mensagem.textContent = '';
+
+                try {
+                    const { data, error } = await _supabase
+                        .from('usuario')
+                        .select('*')
+                        .eq('login', loginValor)
+                        .eq('senha', senhaValor)
+                        .limit(1);
+
+                    if (error) {
+                        console.error('Erro ao consultar usuario:', error);
+                        mostrarMensagem('Erro ao consultar o banco de dados.');
+                        return;
+                    }
+
+                    if (!data || data.length === 0) {
+                        mostrarMensagem('Login ou senha inválidos.');
+                        return;
+                    }
+
+                    const usuarioEncontrado = { ...data[0] };
+                    delete usuarioEncontrado.senha;
+                    localStorage.setItem('usuarioLogado', JSON.stringify(usuarioEncontrado));
+
+                    mostrarMensagem('Login realizado com sucesso! Redirecionando...', false);
+
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 800);
+                } catch (err) {
+                    console.error('Erro inesperado no login:', err);
+                    mostrarMensagem('Falha de comunicação com o servidor.');
+                } finally {
+                    btnEntrar.disabled = false;
+                    btnEntrar.textContent = 'Entrar na conta';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

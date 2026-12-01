@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Cadastro</title>
+    <link rel="stylesheet" href="cadastro.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Indicador de conexão no canto superior esquerdo */
+        .db-status-badge {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1000;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.92);
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(6px);
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .db-status-badge .db-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #f59e0b;
+            flex-shrink: 0;
+        }
+
+        /* Estado: Verificando */
+        .db-status-badge[data-status="checking"] .db-dot {
+            background-color: #f59e0b;
+            animation: pulse-dot 1.2s infinite ease-in-out;
+        }
+
+        /* Estado: Conectado */
+        .db-status-badge[data-status="connected"] {
+            border-color: #bbf7d0;
+            background: rgba(240, 253, 244, 0.95);
+            color: #166534;
+        }
+
+        .db-status-badge[data-status="connected"] .db-dot {
+            background-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        /* Estado: Erro */
+        .db-status-badge[data-status="error"] {
+            border-color: #fecaca;
+            background: rgba(254, 242, 242, 0.95);
+            color: #991b1b;
+        }
+
+        .db-status-badge[data-status="error"] .db-dot {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .field-hint {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- INDICADOR DE CONEXÃO SUPABASE (CANTO SUPERIOR ESQUERDO) -->
+    <div id="conections-status"
+         class="db-status-badge"
+         data-status="checking"
+         role="status"
+         aria-live="polite"
+         title="Verificando conexão com o Supabase...">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="15" height="15"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="db-dot" aria-hidden="true"></span>
+        <span id="status-text">Conectando...</span>
+    </div>
+
+    <main class="register-container">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CRIE SUA CONTA</p>
+        </div>
+
+        <!-- TÍTULO -->
+        <div class="welcome">
+            <h2>Cadastre-se</h2>
+            <p>Preencha seus dados para começar.</p>
+        </div>
+
+        <div id="form-feedback" role="alert" aria-live="polite"></div>
+
+        <!-- FORMULÁRIO -->
+        <form class="register-form" id="register-form">
+
+            <div class="input-group">
+                <label for="nome">Nome completo</label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    placeholder="Digite seu nome completo"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="login">Usuário (login)</label>
+                <input
+                    type="text"
+                    id="login"
+                    name="login"
+                    placeholder="Escolha um nome de usuário"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="cpf">CPF</label>
+                <input
+                    type="text"
+                    id="cpf"
+                    name="cpf"
+                    placeholder="000.000.000-00"
+                    maxlength="14"
+                    inputmode="numeric"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="email">E-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Digite seu e-mail"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="fone">Número de celular</label>
+                <input
+                    type="tel"
+                    id="fone"
+                    name="fone"
+                    placeholder="(00) 00000-0000"
+                    maxlength="15"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="cep">CEP</label>
+                <input
+                    type="text"
+                    id="cep"
+                    name="cep"
+                    placeholder="00000-000"
+                    maxlength="9"
+                    inputmode="numeric"
+                    autocomplete="postal-code"
+                    required
+                >
+                <small class="field-hint" id="cep-status">Digite o CEP para preencher o endereço automaticamente.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="endereco">Endereço</label>
+                <input
+                    type="text"
+                    id="endereco"
+                    name="endereco"
+                    placeholder="Rua, avenida, etc."
+                    autocomplete="street-address"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="bairro">Bairro</label>
+                <input
+                    type="text"
+                    id="bairro"
+                    name="bairro"
+                    placeholder="Digite seu bairro"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="cidade">Cidade</label>
+                <input
+                    type="text"
+                    id="cidade"
+                    name="cidade"
+                    placeholder="Digite sua cidade"
+                    autocomplete="address-level2"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="estado">Estado</label>
+                <select
+                    id="estado"
+                    name="estado"
+                    required
+                >
+                    <option value="">Selecione o estado</option>
+                    <option value="Acre">Acre</option>
+                    <option value="Alagoas">Alagoas</option>
+                    <option value="Amapá">Amapá</option>
+                    <option value="Amazonas">Amazonas</option>
+                    <option value="Bahia">Bahia</option>
+                    <option value="Ceará">Ceará</option>
+                    <option value="Distrito Federal">Distrito Federal</option>
+                    <option value="Espírito Santo">Espírito Santo</option>
+                    <option value="Goiás">Goiás</option>
+                    <option value="Maranhão">Maranhão</option>
+                    <option value="Mato Grosso">Mato Grosso</option>
+                    <option value="Mato Grosso do Sul">Mato Grosso do Sul</option>
+                    <option value="Minas Gerais">Minas Gerais</option>
+                    <option value="Pará">Pará</option>
+                    <option value="Paraíba">Paraíba</option>
+                    <option value="Paraná">Paraná</option>
+                    <option value="Pernambuco">Pernambuco</option>
+                    <option value="Piauí">Piauí</option>
+                    <option value="Rio de Janeiro">Rio de Janeiro</option>
+                    <option value="Rio Grande do Norte">Rio Grande do Norte</option>
+                    <option value="Rio Grande do Sul">Rio Grande do Sul</option>
+                    <option value="Rondônia">Rondônia</option>
+                    <option value="Roraima">Roraima</option>
+                    <option value="Santa Catarina">Santa Catarina</option>
+                    <option value="São Paulo">São Paulo</option>
+                    <option value="Sergipe">Sergipe</option>
+                    <option value="Tocantins">Tocantins</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="uf">UF</label>
+                <select
+                    id="uf"
+                    name="uf"
+                    autocomplete="address-level1"
+                    required
+                >
+                    <option value="">Selecione a sua UF</option>
+                    <option value="AC">AC</option>
+                    <option value="AL">AL</option>
+                    <option value="AP">AP</option>
+                    <option value="AM">AM</option>
+                    <option value="BA">BA</option>
+                    <option value="CE">CE</option>
+                    <option value="DF">DF</option>
+                    <option value="ES">ES</option>
+                    <option value="GO">GO</option>
+                    <option value="MA">MA</option>
+                    <option value="MT">MT</option>
+                    <option value="MS">MS</option>
+                    <option value="MG">MG</option>
+                    <option value="PA">PA</option>
+                    <option value="PB">PB</option>
+                    <option value="PR">PR</option>
+                    <option value="PE">PE</option>
+                    <option value="PI">PI</option>
+                    <option value="RJ">RJ</option>
+                    <option value="RN">RN</option>
+                    <option value="RS">RS</option>
+                    <option value="RO">RO</option>
+                    <option value="RR">RR</option>
+                    <option value="SC">SC</option>
+                    <option value="SP">SP</option>
+                    <option value="SE">SE</option>
+                    <option value="TO">TO</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="numero">Número da casa</label>
+                <input
+                    type="text"
+                    id="numero"
+                    name="numero"
+                    placeholder="Ex.: 120 ou S/N"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Senha</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Crie uma senha"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+                <small>A senha deve ter pelo menos 8 caracteres.</small>
+            </div>
+
+            <!-- BOTÃO DE CADASTRO -->
+            <button type="submit" class="register-button" id="submit-btn">
+                Criar minha conta
+            </button>
+
+        </form>
+
+        <!-- VOLTAR PARA LOGIN -->
+        <div class="login-link">
+            <p>Já possui uma conta?</p>
+            <a href="login.html">Voltar para o login</a>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="conectar.js"></script>
+
+    <script>
+        const TABELA_USUARIO = 'usuario';
+
+        // Mapeamento opcional de números por CEP (somente dígitos): ex. '49000000': '100'
+        const NUMEROS_POR_CEP = {};
+
+        const ESTADOS_BRASIL = {
+            AC: 'Acre',
+            AL: 'Alagoas',
+            AP: 'Amapá',
+            AM: 'Amazonas',
+            BA: 'Bahia',
+            CE: 'Ceará',
+            DF: 'Distrito Federal',
+            ES: 'Espírito Santo',
+            GO: 'Goiás',
+            MA: 'Maranhão',
+            MT: 'Mato Grosso',
+            MS: 'Mato Grosso do Sul',
+            MG: 'Minas Gerais',
+            PA: 'Pará',
+            PB: 'Paraíba',
+            PR: 'Paraná',
+            PE: 'Pernambuco',
+            PI: 'Piauí',
+            RJ: 'Rio de Janeiro',
+            RN: 'Rio Grande do Norte',
+            RS: 'Rio Grande do Sul',
+            RO: 'Rondônia',
+            RR: 'Roraima',
+            SC: 'Santa Catarina',
+            SP: 'São Paulo',
+            SE: 'Sergipe',
+            TO: 'Tocantins',
+        };
+
+        const UF_POR_ESTADO = Object.fromEntries(
+            Object.entries(ESTADOS_BRASIL).map(([sigla, nome]) => [nome, sigla])
+        );
+
+        const statusBadgeEl = document.getElementById('conections-status');
+        const statusTextEl = document.getElementById('status-text');
+        const feedbackEl = document.getElementById('form-feedback');
+        const formEl = document.getElementById('register-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        const cepInput = document.getElementById('cep');
+        const cepStatusEl = document.getElementById('cep-status');
+        const enderecoInput = document.getElementById('endereco');
+        const bairroInput = document.getElementById('bairro');
+        const cidadeInput = document.getElementById('cidade');
+        const estadoSelect = document.getElementById('estado');
+        const ufSelect = document.getElementById('uf');
+        const numeroInput = document.getElementById('numero');
+
+        let ultimoCepConsultado = '';
+
+        function atualizarStatusConexao(estado, texto, detalhe) {
+            statusBadgeEl.dataset.status = estado;
+            statusTextEl.textContent = texto;
+            statusBadgeEl.title = detalhe;
+        }
+
+        function formatarCep(valor) {
+            const digitos = valor.replace(/\D/g, '').slice(0, 8);
+            if (digitos.length > 5) {
+                return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
+            }
+            return digitos;
+        }
+
+        function definirLocalidadePorUf(siglaUf) {
+            const siglaNormalizada = (siglaUf || '').trim().toUpperCase();
+            if (ESTADOS_BRASIL[siglaNormalizada]) {
+                ufSelect.value = siglaNormalizada;
+                estadoSelect.value = ESTADOS_BRASIL[siglaNormalizada];
+            } else {
+                ufSelect.value = '';
+                estadoSelect.value = '';
+            }
+        }
+
+        function limparCamposEndereco() {
+            enderecoInput.value = '';
+            bairroInput.value = '';
+            cidadeInput.value = '';
+            estadoSelect.value = '';
+            ufSelect.value = '';
+            numeroInput.value = '';
+        }
+
+        function resolverNumeroDaCasa(cepLimpo, dadosViaCep) {
+            if (NUMEROS_POR_CEP[cepLimpo]) {
+                return String(NUMEROS_POR_CEP[cepLimpo]).trim();
+            }
+            if (dadosViaCep && typeof dadosViaCep.unidade === 'string' && dadosViaCep.unidade.trim()) {
+                return dadosViaCep.unidade.trim();
+            }
+            return '';
+        }
+
+        async function buscarCep(cepLimpo, forcarBusca = false) {
+            if (cepLimpo.length !== 8) {
+                cepStatusEl.textContent = 'Informe um CEP válido com 8 dígitos.';
+                return;
+            }
+
+            if (!forcarBusca && cepLimpo === ultimoCepConsultado) {
+                return;
+            }
+
+            ultimoCepConsultado = cepLimpo;
+            feedbackEl.textContent = '';
+            cepStatusEl.textContent = 'Buscando endereço...';
+
+            try {
+                const resposta = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+                if (!resposta.ok) {
+                    throw new Error('Falha na consulta do CEP');
+                }
+
+                const dados = await resposta.json();
+
+                if (dados.erro) {
+                    limparCamposEndereco();
+                    cepStatusEl.textContent = 'CEP não encontrado. Preencha os campos manualmente.';
+                    feedbackEl.textContent = 'CEP não encontrado na base dos Correios.';
+                    return;
+                }
+
+                enderecoInput.value = dados.logradouro || '';
+                bairroInput.value = dados.bairro || '';
+                cidadeInput.value = dados.localidade || '';
+                definirLocalidadePorUf(dados.uf);
+
+                const numeroEncontrado = resolverNumeroDaCasa(cepLimpo, dados);
+                if (numeroEncontrado) {
+                    numeroInput.value = numeroEncontrado;
+                    cepStatusEl.textContent = 'Endereço e número preenchidos automaticamente.';
+                } else {
+                    numeroInput.value = '';
+                    cepStatusEl.textContent = 'Endereço preenchido. Informe ou confira o número da casa.';
+                    numeroInput.focus();
+                }
+            } catch (err) {
+                cepStatusEl.textContent = 'Não foi possível consultar o CEP agora. Preencha manualmente.';
+                feedbackEl.textContent = 'Erro ao consultar o serviço de CEP.';
+            }
+        }
+
+        cepInput.addEventListener('input', () => {
+            cepInput.value = formatarCep(cepInput.value);
+            const cepLimpo = cepInput.value.replace(/\D/g, '');
+
+            if (cepLimpo.length === 8) {
+                buscarCep(cepLimpo);
+            } else if (cepLimpo.length < 8) {
+                ultimoCepConsultado = '';
+                cepStatusEl.textContent = 'Digite o CEP para preencher o endereço automaticamente.';
+            }
+        });
+
+        cepInput.addEventListener('blur', () => {
+            const cepLimpo = cepInput.value.replace(/\D/g, '');
+            if (cepLimpo.length === 8) {
+                buscarCep(cepLimpo, true);
+            }
+        });
+
+        ufSelect.addEventListener('change', () => {
+            estadoSelect.value = ESTADOS_BRASIL[ufSelect.value] || '';
+        });
+
+        estadoSelect.addEventListener('change', () => {
+            ufSelect.value = UF_POR_ESTADO[estadoSelect.value] || '';
+        });
+
+        async function verificarConexao() {
+            try {
+                if (typeof _supabase === 'undefined') {
+                    atualizarStatusConexao(
+                        'error',
+                        'Desconectado',
+                        'Cliente _supabase não encontrado em conectar.js'
+                    );
+                    return;
+                }
+
+                const { error } = await _supabase
+                    .from(TABELA_USUARIO)
+                    .select('login', { head: true, count: 'exact' });
+
+                if (error) {
+                    atualizarStatusConexao(
+                        'error',
+                        'Erro no banco',
+                        `Conexão limitada ou erro de permissão: ${error.message}`
+                    );
+                } else {
+                    atualizarStatusConexao(
+                        'connected',
+                        'Supabase online',
+                        'Conectado à tabela usuario no Supabase.'
+                    );
+                }
+            } catch (err) {
+                atualizarStatusConexao(
+                    'error',
+                    'Sem conexão',
+                    'Erro ao conectar ao Supabase.'
+                );
+            }
+        }
+
+        verificarConexao();
+
+        formEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            feedbackEl.textContent = '';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Cadastrando...';
+
+            try {
+                const novoUsuario = {
+                    login: document.getElementById('login').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    cpf: document.getElementById('cpf').value.trim(),
+                    cep: cepInput.value.trim(),
+                    endereco: enderecoInput.value.trim(),
+                    bairro: bairroInput.value.trim(),
+                    cidade: cidadeInput.value.trim(),
+                    estado: estadoSelect.value.trim(),
+                    uf: ufSelect.value.trim().toUpperCase(),
+                    numero: numeroInput.value.trim(),
+                    nome: document.getElementById('nome').value.trim(),
+                    fone: document.getElementById('fone').value.trim(),
+                    senha: document.getElementById('password').value.trim(),
+                };
+
+                const { error } = await _supabase
+                    .from(TABELA_USUARIO)
+                    .insert([novoUsuario]);
+
+                if (error) {
+                    feedbackEl.textContent = `Erro ao salvar na tabela usuario: ${error.message}`;
+                    return;
+                }
+
+                feedbackEl.textContent = 'Cadastro realizado com sucesso!';
+                ultimoCepConsultado = '';
+                cepStatusEl.textContent = 'Digite o CEP para preencher o endereço automaticamente.';
+                formEl.reset();
+            } catch (err) {
+                feedbackEl.textContent = `Erro inesperado: ${err.message}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Criar minha conta';
+            }
+        });
+    </script>
+</body>
+</html>
