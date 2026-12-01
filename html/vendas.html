@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Registro de Venda</title>
+    <link rel="stylesheet" href="../css/vendas.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <main class="register-container">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>REGISTRO DE VENDAS</p>
+        </div>
+
+        <!-- TÍTULO -->
+        <div class="welcome">
+            <h2>Nova venda</h2>
+            <p>Informe os dados abaixo para registrar uma saída do estoque.</p>
+        </div>
+
+        <!-- FORMULÁRIO -->
+        <form class="register-form" id="sale-form">
+
+            <div class="input-group">
+                <label for="id_usuario">ID do usuário</label>
+                <input
+                    type="number"
+                    id="id_usuario"
+                    name="id_usuario"
+                    placeholder="Ex.: 1"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+                <small>Identificador do usuário responsável pela venda.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="id_produto">ID do produto</label>
+                <input
+                    type="number"
+                    id="id_produto"
+                    name="id_produto"
+                    placeholder="Ex.: 10"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+                <small>Identificador do produto vendido.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="quantidade">Quantidade</label>
+                <input
+                    type="number"
+                    id="quantidade"
+                    name="quantidade"
+                    placeholder="Ex.: 2"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+                <small>Quantidade de unidades vendidas.</small>
+            </div>
+
+            <!-- BOTÃO DE VENDA -->
+            <button type="submit" class="register-button" id="submit-sale-btn">
+                Registrar venda
+            </button>
+
+        </form>
+
+        <!-- VOLTAR -->
+        <div class="login-link">
+            <p>Deseja voltar para a tela inicial?</p>
+            <a href="login.html">Voltar para o login</a>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+</body>
+</html>

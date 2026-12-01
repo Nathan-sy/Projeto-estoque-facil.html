@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Login</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="status-conexao-supabase" aria-live="polite">
+        <span id="icone-status-supabase"></span>
+        <span id="texto-status-supabase">Testando...</span>
+    </div>
+
+    <main class="login-container">
+
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CONTROLE DE ESTOQUE INTELIGENTE</p>
+        </div>
+
+        <div class="welcome">
+            <h2>Bem-vindo de volta!</h2>
+            <p>Entre com seus dados para acessar sua conta.</p>
+        </div>
+
+        <form class="login-form" id="login-form">
+
+            <div class="input-group">
+                <label for="login">Login</label>
+                <input
+                    type="text"
+                    id="login"
+                    name="login"
+                    placeholder="Digite seu login"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Senha</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    required
+                >
+            </div>
+
+            <a href="#" class="forgot-password">
+                Esqueceu sua senha?
+            </a>
+
+            <p id="mensagem-login" aria-live="polite"></p>
+
+            <button type="submit" class="login-button" id="btn-entrar">
+                Entrar na conta
+            </button>
+
+        </form>
+
+        <div class="divider">
+            <span>OU</span>
+        </div>
+
+        <div class="register-area">
+            <p>Ainda não possui uma conta?</p>
+
+            <button class="register-button" type="button"
+                    onclick="window.location.href='cadastro.html'">
+                Criar uma conta
+            </button>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../javaScript/conectar.js"></script>
+    <script src="../javaScript/login.js"></script>
+</body>
+</html>

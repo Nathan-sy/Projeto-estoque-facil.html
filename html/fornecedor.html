@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Cadastro de Fornecedores</title>
+    <link rel="stylesheet" href="../css/fornecedor.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- INDICADOR DE CONEXÃO SUPABASE (CANTO SUPERIOR ESQUERDO) -->
+    <div id="conections-status"
+         class="db-status-badge"
+         data-status="checking"
+         role="status"
+         aria-live="polite"
+         title="Verificando conexão com o Supabase...">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="15" height="15"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="db-dot" aria-hidden="true"></span>
+        <span id="status-text">Conectando...</span>
+    </div>
+
+    <main class="register-container">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CADASTRO DE FORNECEDORES</p>
+        </div>
+
+        <!-- TÍTULO -->
+        <div class="welcome">
+            <h2>Novo fornecedor</h2>
+            <p>Preencha os dados da empresa para cadastrar.</p>
+        </div>
+
+        <div id="form-feedback" role="alert" aria-live="polite"></div>
+
+        <!-- FORMULÁRIO -->
+        <form class="register-form" id="supplier-form">
+
+            <div class="input-group">
+                <label for="nome">Nome / Razão social</label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    placeholder="Digite o nome ou razão social do fornecedor"
+                    autocomplete="organization"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="cnpj">CNPJ</label>
+                <input
+                    type="text"
+                    id="cnpj"
+                    name="cnpj"
+                    placeholder="00.000.000/0000-00"
+                    maxlength="18"
+                    inputmode="numeric"
+                    required
+                >
+                <small>Formato padrão: 00.000.000/0000-00</small>
+            </div>
+
+            <div class="input-group">
+                <label for="email">E-mail comercial</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="contato@fornecedor.com.br"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="fone">Telefone / Celular</label>
+                <input
+                    type="tel"
+                    id="fone"
+                    name="fone"
+                    placeholder="(00) 00000-0000"
+                    maxlength="15"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="cep">CEP</label>
+                <input
+                    type="text"
+                    id="cep"
+                    name="cep"
+                    placeholder="00000-000"
+                    maxlength="9"
+                    inputmode="numeric"
+                    autocomplete="postal-code"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="endereco">Endereço</label>
+                <input
+                    type="text"
+                    id="endereco"
+                    name="endereco"
+                    placeholder="Rua, avenida, etc."
+                    autocomplete="street-address"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="numero">Número</label>
+                <input
+                    type="text"
+                    id="numero"
+                    name="numero"
+                    placeholder="Ex.: 120 ou S/N"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="bairro">Bairro</label>
+                <input
+                    type="text"
+                    id="bairro"
+                    name="bairro"
+                    placeholder="Digite o bairro"
+                    required
+                >
+            </div>
+
+            <!-- BOTÃO DE CADASTRO -->
+            <button type="submit" class="register-button" id="submit-btn">
+                Cadastrar fornecedor
+            </button>
+
+        </form>
+
+        <!-- VOLTAR -->
+        <div class="login-link">
+            <p>Deseja voltar para a tela inicial?</p>
+            <a href="login.html">Voltar para o login</a>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../javaScript/conectar.js"></script>
+
+    <script>
+        const TABELA_FORNECEDOR = 'fornecedor';
+
+        const statusBadgeEl = document.getElementById('conections-status');
+        const statusTextEl = document.getElementById('status-text');
+        const feedbackEl = document.getElementById('form-feedback');
+        const formEl = document.getElementById('supplier-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const nomeInput = document.getElementById('nome');
+        const cnpjInput = document.getElementById('cnpj');
+        const emailInput = document.getElementById('email');
+        const foneInput = document.getElementById('fone');
+        const cepInput = document.getElementById('cep');
+        const enderecoInput = document.getElementById('endereco');
+        const numeroInput = document.getElementById('numero');
+        const bairroInput = document.getElementById('bairro');
+
+        function setFeedback(tipo, mensagem) {
+            feedbackEl.className = tipo || '';
+            feedbackEl.textContent = mensagem || '';
+        }
+
+        function formatarCNPJ(valor) {
+            const digits = valor.replace(/\D/g, '').slice(0, 14);
+            return digits
+                .replace(/^(\d{2})(\d)/, '$1.$2')
+                .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                .replace(/(\d{4})(\d)/, '$1-$2');
+        }
+
+        function formatarTelefone(valor) {
+            const digits = valor.replace(/\D/g, '').slice(0, 11);
+            if (digits.length <= 10) {
+                return digits
+                    .replace(/^(\d{2})(\d)/, '($1) $2')
+                    .replace(/(\d{4})(\d)/, '$1-$2');
+            }
+            return digits
+                .replace(/^(\d{2})(\d)/, '($1) $2')
+                .replace(/(\d{5})(\d)/, '$1-$2');
+        }
+
+        function formatarCEP(valor) {
+            const digits = valor.replace(/\D/g, '').slice(0, 8);
+            return digits.replace(/^(\d{5})(\d)/, '$1-$2');
+        }
+
+        cnpjInput.addEventListener('input', (e) => {
+            e.target.value = formatarCNPJ(e.target.value);
+        });
+
+        foneInput.addEventListener('input', (e) => {
+            e.target.value = formatarTelefone(e.target.value);
+        });
+
+        cepInput.addEventListener('input', (e) => {
+            e.target.value = formatarCEP(e.target.value);
+        });
+
+        function atualizarStatusConexao(estado, texto, detalhe) {
+            statusBadgeEl.dataset.status = estado;
+            statusTextEl.textContent = texto;
+            statusBadgeEl.title = detalhe;
+        }
+
+        async function verificarConexao() {
+            try {
+                if (typeof _supabase === 'undefined') {
+                    atualizarStatusConexao(
+                        'error',
+                        'Desconectado',
+                        'Cliente _supabase não encontrado em conectar.js'
+                    );
+                    return;
+                }
+
+                const { error } = await _supabase
+                    .from(TABELA_FORNECEDOR)
+                    .select('cnpj', { head: true, count: 'exact' });
+
+                if (error) {
+                    atualizarStatusConexao(
+                        'error',
+                        'Erro no banco',
+                        `Conexão limitada ou erro de permissão: ${error.message}`
+                    );
+                } else {
+                    atualizarStatusConexao(
+                        'connected',
+                        'Supabase online',
+                        'Conectado à tabela fornecedor no Supabase.'
+                    );
+                }
+            } catch (err) {
+                atualizarStatusConexao(
+                    'error',
+                    'Sem conexão',
+                    'Erro ao conectar ao Supabase.'
+                );
+            }
+        }
+
+        verificarConexao();
+
+        formEl.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            setFeedback('', '');
+
+            const cnpjLimpo = cnpjInput.value.replace(/\D/g, '');
+            if (cnpjLimpo.length !== 14) {
+                setFeedback('error', 'Informe um CNPJ válido com 14 dígitos.');
+                cnpjInput.focus();
+                return;
+            }
+
+            const cepLimpo = cepInput.value.replace(/\D/g, '');
+            if (cepLimpo.length !== 8) {
+                setFeedback('error', 'Informe um CEP válido com 8 dígitos.');
+                cepInput.focus();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Cadastrando...';
+
+            try {
+                const novoFornecedor = {
+                    nome: nomeInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    cnpj: cnpjInput.value.trim(),
+                    endereco: enderecoInput.value.trim(),
+                    numero: numeroInput.value.trim(),
+                    fone: foneInput.value.trim(),
+                    cep: cepInput.value.trim(),
+                    bairro: bairroInput.value.trim(),
+                };
+
+                const { error } = await _supabase
+                    .from(TABELA_FORNECEDOR)
+                    .insert([novoFornecedor]);
+
+                if (error) {
+                    setFeedback('error', `Erro ao salvar na tabela fornecedor: ${error.message}`);
+                    return;
+                }
+
+                setFeedback('success', 'Fornecedor cadastrado com sucesso!');
+                formEl.reset();
+            } catch (err) {
+                setFeedback('error', `Erro inesperado: ${err.message}`);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Cadastrar fornecedor';
+            }
+        });
+    </script>
+</body>
+</html>

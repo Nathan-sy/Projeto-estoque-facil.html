@@ -1,0 +1,256 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(
+        135deg,
+        #eafaff,
+        #f5fcff,
+        #e6f8fc
+    );
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.login-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 12px 45px rgba(0, 140, 170, 0.10);
+}
+
+/* LOGO */
+
+.logo-area {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    width: 76px;
+    height: 76px;
+    background: #e0f8fc;
+    color: #079fbd;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.logo-area h1 {
+    color: #153c4b;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.logo-area p {
+    color: #91aab3;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 7px;
+}
+
+/* BOAS-VINDAS */
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #173d4b;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #8a9fa7;
+    font-size: 13px;
+}
+
+/* FORMULÁRIO */
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    color: #345461;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.input-group input {
+    height: 48px;
+    border: 1px solid #dce9ed;
+    border-radius: 9px;
+    padding: 0 14px;
+    font-size: 13px;
+    outline: none;
+    transition: 0.3s;
+    font-family: inherit;
+}
+
+.input-group input:focus {
+    border-color: #079fbd;
+    box-shadow: 0 0 0 3px rgba(7, 159, 189, 0.10);
+}
+
+.input-group input::placeholder {
+    color: #a2b3b9;
+}
+
+.forgot-password {
+    text-align: right;
+    text-decoration: none;
+    color: #079fbd;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: -8px;
+    margin-bottom: 25px;
+}
+
+/* BOTÃO LOGIN */
+
+.login-button {
+    height: 49px;
+    border: none;
+    border-radius: 9px;
+    background: #079fbd;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-button:hover {
+    background: #07849e;
+    transform: translateY(-2px);
+}
+
+/* DIVISOR */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+    color: #a2b3b9;
+    font-size: 11px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #e5eef0;
+}
+
+/* CADASTRO */
+
+.register-area {
+    text-align: center;
+}
+
+.register-area p {
+    font-size: 13px;
+    color: #849ba3;
+    margin-bottom: 14px;
+}
+
+.register-button {
+    width: 100%;
+    height: 47px;
+    border: 1px solid #b8e5ed;
+    border-radius: 9px;
+    background: white;
+    color: #078da8;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.register-button:hover {
+    background: #eafaff;
+    border-color: #079fbd;
+}
+ #status-conexao-supabase {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        #icone-status-supabase {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background: #9ca3af;
+        }
+
+        #mensagem-login {
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px 0 12px;
+            min-height: 18px;
+            text-align: center;
+        }
+
+/* RODAPÉ */
+
+footer {
+    text-align: center;
+    color: #a4b4b9;
+    font-size: 10px;
+    margin-top: 30px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 480px) {
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        padding: 30px 23px;
+    }
+
+    .welcome h2 {
+        font-size: 21px;
+    }
+}

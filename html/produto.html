@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Cadastro de Produtos</title>
+    <link rel="stylesheet" href="../css/produto.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    
+</head>
+
+<body>
+
+    <!-- INDICADOR DE CONEXÃO SUPABASE (CANTO SUPERIOR ESQUERDO) -->
+    <div id="conections-status"
+         class="db-status-badge"
+         data-status="checking"
+         role="status"
+         aria-live="polite"
+         title="Verificando conexão com o Supabase...">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="15" height="15"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="db-dot" aria-hidden="true"></span>
+        <span id="status-text">Conectando...</span>
+    </div>
+
+    <main class="register-container">
+
+        <!-- LOGO -->
+        <div class="logo-area">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="42" height="42"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="m3 8v9l9 5 9-5V8"/>
+                    <path d="M12 13v9"/>
+                    <path d="m7.5 5.5 9 5"/>
+                </svg>
+            </div>
+
+            <h1>StockFlow</h1>
+            <p>CADASTRO DE PRODUTOS</p>
+        </div>
+
+        <!-- TÍTULO -->
+        <div class="welcome">
+            <h2>Novo produto</h2>
+            <p>Preencha as informações para adicionar ao estoque.</p>
+        </div>
+
+        <div id="form-feedback" role="alert" aria-live="polite"></div>
+
+        <!-- FORMULÁRIO -->
+        <form class="register-form" id="product-form">
+
+            <div class="input-group">
+                <label for="produto">Nome do produto</label>
+                <input
+                    type="text"
+                    id="produto"
+                    name="produto"
+                    placeholder="Ex.: Dipirona 500mg ou Caixa Organizadora"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="quantidade">Quantidade</label>
+                <input
+                    type="number"
+                    id="quantidade"
+                    name="quantidade"
+                    placeholder="0"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="lote">Lote</label>
+                <input
+                    type="text"
+                    id="lote"
+                    name="lote"
+                    placeholder="Ex.: LT-2026-01"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="validade">Validade</label>
+                <input
+                    type="date"
+                    id="validade"
+                    name="validade"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="id_fornecedor">Fornecedor</label>
+                <select id="id_fornecedor" name="id_fornecedor" required>
+                    <option value="" disabled selected>Buscando fornecedores cadastrados...</option>
+                </select>
+                <small>Lista carregada diretamente da tabela <strong>fornecedor</strong> no Supabase.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="preco">Preço (R$)</label>
+                <input
+                    type="number"
+                    id="preco"
+                    name="preco"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                    inputmode="decimal"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="imagem">URL da imagem do produto</label>
+                <input
+                    type="url"
+                    id="imagem"
+                    name="imagem"
+                    placeholder="https://exemplo.com/imagem-produto.jpg"
+                    autocomplete="off"
+                >
+                <small>Opcional. Cole o link direto de uma imagem (PNG, JPG ou WEBP).</small>
+
+                <div id="image-preview-box" class="image-preview-box" aria-live="polite">
+                    <img id="image-preview" alt="Pré-visualização do produto">
+                    <p id="image-preview-error" class="image-preview-error"></p>
+                </div>
+            </div>
+
+            <!-- BOTÃO DE CADASTRO -->
+            <button type="submit" class="register-button" id="submit-btn">
+                Cadastrar produto
+            </button>
+
+        </form>
+
+        <!-- VOLTAR -->
+        <div class="login-link">
+            <p>Deseja voltar para a tela inicial?</p>
+            <a href="login.html">Voltar para o login</a>
+        </div>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../javaScript/conectar.js"></script>
+    <script src="../javaScript/produto.js"></script>
+
+
+</body>
+</html>
