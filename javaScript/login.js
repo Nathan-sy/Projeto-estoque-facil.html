@@ -87,7 +87,7 @@
                     mostrarMensagem('Login realizado com sucesso! Redirecionando...', false);
 
                     setTimeout(() => {
-                        window.location.href = 'dashboard.html';
+                        window.location.href = 'index.html';
                     }, 800);
                 } catch (err) {
                     console.error('Erro inesperado no login:', err);
