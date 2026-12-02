@@ -12,7 +12,7 @@
 </head>
 <body>
 
-    <!-- INDICADOR DE CONEXÃO SUPABASE (CANTO SUPERIOR ESQUERDO) -->
+    <!-- INDICADOR DE CONEXÃO SUPABASE -->
     <div id="conections-status"
          class="db-status-badge"
          data-status="checking"
@@ -56,11 +56,13 @@
                 </div>
                 <div>
                     <h1>StockFlow</h1>
-                    <p>CATÁLOGO DO CLIENTE</p>
+                    <p>CATÁLOGO DE PRODUTOS</p>
                 </div>
             </div>
 
-            <div class="header-actions">
+            <div class="header-actions" id="auth-area">
+                <a href="login.html" class="secondary-link">Entrar</a>
+                <a href="cadastro.html" class="secondary-link">Cadastrar</a>
                 <button type="button" id="open-cart-btn" class="cart-btn">
                     Carrinho (<span id="cart-count">0</span>)
                 </button>
@@ -70,7 +72,7 @@
         <!-- TÍTULO E BUSCA -->
         <section class="welcome">
             <h2>Produtos disponíveis</h2>
-            <p>Confira nome, foto, preço e quantidade em estoque e adicione ao carrinho.</p>
+            <p id="store-subtitle">Você pode ver todos os produtos, mas precisa fazer login ou se cadastrar para comprar.</p>
         </section>
 
         <div class="input-group search-box">
@@ -108,10 +110,27 @@
                 <p class="empty-msg">Seu carrinho está vazio.</p>
             </div>
 
+            <div class="cart-checkout-fields">
+                <div class="input-group">
+                    <label for="forma-pagamento">Forma de pagamento</label>
+                    <select id="forma-pagamento" required>
+                        <option value="Pix">Pix</option>
+                        <option value="Cartão de crédito">Cartão de crédito</option>
+                        <option value="Cartão de débito">Cartão de débito</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="cupom-input">Cupom (opcional)</label>
+                    <input type="text" id="cupom-input" placeholder="Ex.: STOCK10">
+                </div>
+            </div>
+
             <div class="cart-footer">
                 <div class="cart-total-row">
                     <span>Total</span>
-                    <strong id="cart-total">R$ 0,00</strong>
+                    <strong id="cart-total">R\$ 0,00</strong>
                 </div>
                 <button type="button" id="buy-btn" class="register-button" disabled>
                     Comprar agora
@@ -121,7 +140,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../javaScript/conectar.js"></script>
-    <script src="../javaScript/index.js"></script>
+    <script src="../javascript/conectar.js"></script>
+    <script src="../javascript/index.js"></script>
 </body>
 </html>

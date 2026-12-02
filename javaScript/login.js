@@ -5,9 +5,8 @@
     const mensagem = document.getElementById('mensagem-login');
     const btnEntrar = document.getElementById('btn-entrar');
 
-    // Ajuste os caminhos se o login.html estiver em outra pasta
-    const ROTA_CLIENTE = './index.html';
-    const ROTA_ADMIN = './admin.html';
+    const ROTA_CLIENTE = 'index.html';
+    const ROTA_ADMIN = 'admin.html';
 
     function setStatus(conectado, detalhe = '') {
         if (conectado) {
@@ -31,7 +30,6 @@
         return;
     }
 
-    // 1. Testa a conexão inicial com a tabela usuario
     try {
         const { error } = await _supabase
             .from('usuario')
@@ -49,7 +47,6 @@
         setStatus(false, 'rede');
     }
 
-    // 2. Consulta login e senha na tabela usuario ao submeter o formulário
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
 

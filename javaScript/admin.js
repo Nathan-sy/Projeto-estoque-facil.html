@@ -1,6 +1,6 @@
-// js/admin.js
 const TABELA_PRODUTOS = 'produtos';
 const TABELA_FORNECEDOR = 'fornecedor';
+const TABELA_VENDAS = 'vendas';
 
 const FALLBACK_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23eafaff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23079fbd' font-family='Inter,sans-serif' font-size='12' font-weight='600'%3ESem foto%3C/text%3E%3C/svg%3E";
 
@@ -37,14 +37,29 @@ const fornecedorNumeroInput = document.getElementById('fornecedor-numero');
 const saveSupplierBtn = document.getElementById('save-supplier-btn');
 const cancelSupplierEditBtn = document.getElementById('cancel-supplier-edit-btn');
 
-// Listagens
+// Venda
+const saleEditSection = document.getElementById('sale-edit-section');
+const saleForm = document.getElementById('sale-form');
+const vendaIdInput = document.getElementById('venda-id');
+const vendaProdutoSelect = document.getElementById('venda-produto');
+const vendaUsuarioInput = document.getElementById('venda-usuario');
+const vendaQuantidadeInput = document.getElementById('venda-quantidade');
+const vendaPagamentoSelect = document.getElementById('venda-pagamento');
+const vendaCupomInput = document.getElementById('venda-cupom');
+const saveSaleBtn = document.getElementById('save-sale-btn');
+const cancelSaleEditBtn = document.getElementById('cancel-sale-edit-btn');
+
+// Listagens e filtros
 const adminSearchInput = document.getElementById('admin-search');
 const productsTbody = document.getElementById('products-tbody');
 const supplierSearchInput = document.getElementById('supplier-search');
 const suppliersTbody = document.getElementById('suppliers-tbody');
+const saleSearchInput = document.getElementById('sale-search');
+const salesTbody = document.getElementById('sales-tbody');
 
 let produtosCache = [];
 let fornecedoresCache = [];
+let vendasCache = [];
 let ultimoCepFornecedor = '';
 
 function atualizarStatusConexao(estado, texto, detalhe) {
@@ -92,6 +107,14 @@ function nomeFornecedorPorId(idFornecedor) {
     }
     const found = fornecedoresCache.find((f) => String(f.id_fornecedor) === String(idFornecedor));
     return found ? found.nome : `#${idFornecedor}`;
+}
+
+function nomeProdutoPorId(idProduto) {
+    if (idProduto === null || idProduto === undefined || idProduto === '') {
+        return '—';
+    }
+    const found = produtosCache.find((p) => String(p.id_produto) === String(idProduto));
+    return found ? found.produto : `Produto #${idProduto}`;
 }
 
 async function buscarCepFornecedor(cepLimpo) {
@@ -145,6 +168,20 @@ function atualizarSelectFornecedores() {
 
     if ([...produtoFornecedorSelect.options].some((o) => o.value === valorAtual)) {
         produtoFornecedorSelect.value = valorAtual;
+    }
+}
+
+function atualizarSelectProdutosVenda() {
+    const atual = vendaProdutoSelect.value;
+    vendaProdutoSelect.innerHTML = '';
+    for (const prod of produtosCache) {
+        const opt = document.createElement('option');
+        opt.value = prod.id_produto;
+        opt.textContent = `${prod.produto} (#${prod.id_produto})`;
+        vendaProdutoSelect.appendChild(opt);
+    }
+    if ([...vendaProdutoSelect.options].some((o) => o.value === atual)) {
+        vendaProdutoSelect.value = atual;
     }
 }
 
@@ -308,6 +345,168 @@ async function removerFornecedor(forn) {
     }
 }
 
+async function carregarVendas() {
+    const { data, error } = await _supabase
+        .from(TABELA_VENDAS)
+        .select('id_vendas, created_at, id_usuario, id_produto, quantidade, cupom, forma_pagamento')
+        .order('id_vendas', { ascending: false });
+
+    if (error) {
+        console.warn('Erro ao carregar vendas:', error.message);
+        salesTbody.innerHTML = `<tr><td colspan="8" class="empty-td">Erro ao carregar vendas: ${error.message}</td></tr>`;
+        return;
+    }
+
+    vendasCache = data || [];
+    atualizarSelectProdutosVenda();
+    renderizarTabelaVendas();
+}
+
+function renderizarTabelaVendas() {
+    const termo = String(saleSearchInput?.value ?? '').trim().toLowerCase();
+
+    const filtradas = vendasCache.filter((v) => {
+        const nomeProd = String(nomeProdutoPorId(v.id_produto) ?? '').toLowerCase();
+        const cupom = String(v.cupom ?? '').toLowerCase();
+        const pagto = String(v.forma_pagamento ?? '').toLowerCase();
+        const idStr = String(v.id_vendas ?? '');
+        return !termo || nomeProd.includes(termo) || cupom.includes(termo) || pagto.includes(termo) || idStr.includes(termo);
+    });
+
+    if (filtradas.length === 0) {
+        salesTbody.innerHTML = '<tr><td colspan="8" class="empty-td">Nenhuma venda encontrada.</td></tr>';
+        return;
+    }
+
+    salesTbody.innerHTML = '';
+
+    for (const venda of filtradas) {
+        const tr = document.createElement('tr');
+
+        const tdId = document.createElement('td');
+        tdId.textContent = `#${venda.id_vendas}`;
+
+        const tdData = document.createElement('td');
+        tdData.textContent = venda.created_at
+            ? new Date(venda.created_at).toLocaleString('pt-BR')
+            : '—';
+
+        const tdUsuario = document.createElement('td');
+        tdUsuario.textContent = venda.id_usuario ?? '—';
+
+        const tdProduto = document.createElement('td');
+        tdProduto.textContent = nomeProdutoPorId(venda.id_produto);
+
+        const tdQtd = document.createElement('td');
+        tdQtd.textContent = String(venda.quantidade ?? 0);
+
+        const tdPagto = document.createElement('td');
+        tdPagto.textContent = venda.forma_pagamento || '—';
+
+        const tdCupom = document.createElement('td');
+        tdCupom.textContent = venda.cupom || '—';
+
+        const tdAcoes = document.createElement('td');
+        const acoesDiv = document.createElement('div');
+        acoesDiv.className = 'action-btns';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'edit-btn';
+        editBtn.textContent = 'Editar';
+        editBtn.addEventListener('click', () => iniciarEdicaoVenda(venda));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = 'Remover';
+        deleteBtn.addEventListener('click', () => removerVenda(venda));
+
+        acoesDiv.append(editBtn, deleteBtn);
+        tdAcoes.appendChild(acoesDiv);
+
+        tr.append(tdId, tdData, tdUsuario, tdProduto, tdQtd, tdPagto, tdCupom, tdAcoes);
+        salesTbody.appendChild(tr);
+    }
+}
+
+function iniciarEdicaoVenda(venda) {
+    atualizarSelectProdutosVenda();
+    vendaIdInput.value = venda.id_vendas;
+    vendaProdutoSelect.value = venda.id_produto ?? '';
+    vendaUsuarioInput.value = venda.id_usuario ?? '';
+    vendaQuantidadeInput.value = venda.quantidade ?? 1;
+    vendaPagamentoSelect.value = venda.forma_pagamento || 'Pix';
+    vendaCupomInput.value = venda.cupom || '';
+
+    saleEditSection.hidden = false;
+    vendaQuantidadeInput.focus();
+}
+
+function resetarEdicaoVenda() {
+    vendaIdInput.value = '';
+    saleForm.reset();
+    saleEditSection.hidden = true;
+}
+
+async function salvarEdicaoVenda(event) {
+    event.preventDefault();
+    const idVenda = vendaIdInput.value.trim();
+    if (!idVenda) return;
+
+    saveSaleBtn.disabled = true;
+
+    const payload = {
+        id_produto: vendaProdutoSelect.value ? Number(vendaProdutoSelect.value) : null,
+        id_usuario: vendaUsuarioInput.value.trim() ? Number(vendaUsuarioInput.value.trim()) : null,
+        quantidade: Number(vendaQuantidadeInput.value),
+        forma_pagamento: vendaPagamentoSelect.value,
+        cupom: vendaCupomInput.value.trim() ? vendaCupomInput.value.trim().toUpperCase() : null
+    };
+
+    try {
+        const { error } = await _supabase
+            .from(TABELA_VENDAS)
+            .update(payload)
+            .eq('id_vendas', idVenda);
+
+        if (error) throw error;
+
+        mostrarFeedback(`Venda #${idVenda} atualizada com sucesso!`, 'success');
+        resetarEdicaoVenda();
+        await carregarVendas();
+    } catch (err) {
+        console.error('Erro ao atualizar venda:', err);
+        mostrarFeedback(`Erro ao atualizar venda: ${err?.message || 'verifique o console'}`, 'error');
+    } finally {
+        saveSaleBtn.disabled = false;
+    }
+}
+
+async function removerVenda(venda) {
+    const confirmar = window.confirm(`Deseja remover a venda #${venda.id_vendas}?`);
+    if (!confirmar) return;
+
+    try {
+        const { error } = await _supabase
+            .from(TABELA_VENDAS)
+            .delete()
+            .eq('id_vendas', venda.id_vendas);
+
+        if (error) throw error;
+
+        if (String(vendaIdInput.value) === String(venda.id_vendas)) {
+            resetarEdicaoVenda();
+        }
+
+        mostrarFeedback(`Venda #${venda.id_vendas} removida!`, 'success');
+        await carregarVendas();
+    } catch (err) {
+        console.error('Erro ao remover venda:', err);
+        mostrarFeedback(`Erro ao remover venda: ${err?.message || 'verifique o console'}`, 'error');
+    }
+}
+
 async function carregarProdutos() {
     atualizarStatusConexao('checking', 'Conectando...', 'Carregando dados do Supabase...');
 
@@ -319,13 +518,12 @@ async function carregarProdutos() {
             .select('id_produto, created_at, produto, quantidade, lote, validade, id_fornecedor, imagem, preco')
             .order('id_produto', { ascending: true });
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         produtosCache = data || [];
         atualizarStatusConexao('connected', 'Conectado', 'Conexão com o Supabase funcionando');
         renderizarTabelaProdutos();
+        await carregarVendas();
     } catch (err) {
         console.error('Erro ao carregar produtos:', err);
         atualizarStatusConexao('error', 'Sem conexão', err?.message || 'Falha na conexão');
@@ -509,7 +707,10 @@ productForm.addEventListener('submit', salvarProduto);
 cancelEditBtn.addEventListener('click', resetarFormularioProduto);
 supplierForm.addEventListener('submit', salvarFornecedor);
 cancelSupplierEditBtn.addEventListener('click', resetarFormularioFornecedor);
+saleForm.addEventListener('submit', salvarEdicaoVenda);
+cancelSaleEditBtn.addEventListener('click', resetarEdicaoVenda);
 adminSearchInput.addEventListener('input', renderizarTabelaProdutos);
 supplierSearchInput.addEventListener('input', renderizarTabelaFornecedores);
+saleSearchInput.addEventListener('input', renderizarTabelaVendas);
 
 carregarProdutos();

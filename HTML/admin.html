@@ -59,7 +59,6 @@
                     <p>PAINEL ADMINISTRATIVO</p>
                 </div>
             </div>
-
         </header>
 
         <div id="admin-feedback" class="feedback-msg" role="alert" aria-live="polite" hidden></div>
@@ -67,7 +66,7 @@
         <!-- GRADE PRINCIPAL: PRODUTO + FORNECEDOR -->
         <div class="forms-grid">
 
-            <!-- CARD: ADICIONAR / EDITAR PRODUTO -->
+            <!-- ADICIONAR / EDITAR PRODUTO -->
             <section class="panel-card" aria-labelledby="produto-form-title">
                 <div class="panel-head">
                     <h2 id="produto-form-title">Adicionar produto</h2>
@@ -131,7 +130,7 @@
                 </form>
             </section>
 
-            <!-- CARD: CRUD DE FORNECEDOR -->
+            <!-- CRUD DE FORNECEDOR -->
             <section class="panel-card" aria-labelledby="fornecedor-form-title">
                 <div class="panel-head">
                     <h2 id="fornecedor-form-title">Cadastrar fornecedor</h2>
@@ -237,7 +236,7 @@
             </div>
         </section>
 
-        <!-- LISTAGEM DE FORNECEDORES (CRUD) -->
+        <!-- LISTAGEM DE FORNECEDORES -->
         <section class="panel-card list-section" aria-labelledby="lista-fornecedores-title">
             <div class="list-toolbar">
                 <div>
@@ -272,6 +271,98 @@
             </div>
         </section>
 
+        <!-- EDIÇÃO DE VENDA -->
+        <section id="sale-edit-section" class="panel-card" aria-labelledby="editar-venda-title" hidden>
+            <div class="panel-head">
+                <h2 id="editar-venda-title">Editar venda</h2>
+                <p>Altere os dados da venda selecionada e salve no banco.</p>
+            </div>
+
+            <form id="sale-form" class="stack-form">
+                <input type="hidden" id="venda-id">
+
+                <div class="row-2">
+                    <div class="input-group">
+                        <label for="venda-produto">Produto</label>
+                        <select id="venda-produto" required></select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="venda-usuario">ID do usuário</label>
+                        <input type="number" id="venda-usuario" placeholder="Ex.: 1">
+                    </div>
+                </div>
+
+                <div class="row-2">
+                    <div class="input-group">
+                        <label for="venda-quantidade">Quantidade</label>
+                        <input type="number" id="venda-quantidade" min="1" step="1" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="venda-pagamento">Forma de pagamento</label>
+                        <select id="venda-pagamento" required>
+                            <option value="Pix">Pix</option>
+                            <option value="Cartão de crédito">Cartão de crédito</option>
+                            <option value="Cartão de débito">Cartão de débito</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="venda-cupom">Cupom</label>
+                    <input type="text" id="venda-cupom" placeholder="Opcional">
+                </div>
+
+                <div class="form-buttons compact-actions">
+                    <button type="submit" id="save-sale-btn" class="primary-btn compact-btn">
+                        Salvar alterações da venda
+                    </button>
+                    <button type="button" id="cancel-sale-edit-btn" class="ghost-btn compact-btn">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- LISTAGEM DE VENDAS -->
+        <section class="panel-card list-section" aria-labelledby="lista-vendas-title">
+            <div class="list-toolbar">
+                <div>
+                    <h2 id="lista-vendas-title">Vendas realizadas</h2>
+                    <p>Visualize, edite ou remova registros da tabela vendas.</p>
+                </div>
+
+                <div class="input-group filter-box">
+                    <label for="sale-search">Filtrar venda</label>
+                    <input type="search" id="sale-search" placeholder="Produto, cupom ou pagamento...">
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Usuário</th>
+                            <th>Produto</th>
+                            <th>Qtd.</th>
+                            <th>Pagamento</th>
+                            <th>Cupom</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-tbody">
+                        <tr>
+                            <td colspan="8" class="empty-td">Carregando vendas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <footer>
             © 2026 StockFlow. Todos os direitos reservados.
         </footer>
@@ -279,7 +370,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../javaScript/conectar.js"></script>
-    <script src="../javaScript/admin.js"></script>
+    <script src="../javascript/conectar.js"></script>
+    <script src="../javascript/admin.js"></script>
 </body>
 </html>

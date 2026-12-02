@@ -1,6 +1,4 @@
 const TABELA_USUARIO = 'usuario';
-
-// Mapeamento opcional de números por CEP (somente dígitos): ex. '49000000': '100'
 const NUMEROS_POR_CEP = {};
 
 const statusBadgeEl = document.getElementById('conections-status');
@@ -125,7 +123,7 @@ async function verificarConexao() {
             atualizarStatusConexao(
                 'error',
                 'Desconectado',
-                'Cliente _supabase não encontrado. Confira a ordem de ../javaScript/conectar.js.'
+                'Cliente _supabase não encontrado em conectar.js'
             );
             return;
         }
@@ -136,25 +134,13 @@ async function verificarConexao() {
 
         if (error) {
             console.error('Erro ao testar conexão:', error);
-            atualizarStatusConexao(
-                'error',
-                'Erro no banco',
-                `Erro: ${error.message}`
-            );
+            atualizarStatusConexao('error', 'Erro no banco', `Erro: ${error.message}`);
         } else {
-            atualizarStatusConexao(
-                'connected',
-                'Supabase online',
-                'Conectado à tabela usuario no Supabase.'
-            );
+            atualizarStatusConexao('connected', 'Supabase online', 'Conectado à tabela usuario no Supabase.');
         }
     } catch (err) {
         console.error('Falha de rede no Supabase:', err);
-        atualizarStatusConexao(
-            'error',
-            'Sem conexão',
-            err?.message || 'Erro ao conectar ao Supabase.'
-        );
+        atualizarStatusConexao('error', 'Sem conexão', err?.message || 'Erro ao conectar ao Supabase.');
     }
 }
 
@@ -183,11 +169,14 @@ formEl.addEventListener('submit', async (event) => {
             nome: document.getElementById('nome').value.trim(),
             fone: document.getElementById('fone').value.trim(),
             senha: document.getElementById('password').value.trim(),
+            perfil: 'cliente'
         };
 
-        const { error } = await _supabase
+        const { data, error } = await _supabase
             .from(TABELA_USUARIO)
-            .insert([novoUsuario]);
+            .insert([novoUsuario])
+            .select()
+            .limit(1);
 
         if (error) {
             console.error('Erro no insert:', error);
@@ -195,13 +184,17 @@ formEl.addEventListener('submit', async (event) => {
             return;
         }
 
+        const salvo = { ...(data?.[0] || novoUsuario) };
+        delete salvo.senha;
+        localStorage.setItem('usuarioLogado', JSON.stringify(salvo));
+
         feedbackEl.textContent = 'Cadastro realizado com sucesso! Redirecionando...';
         ultimoCepConsultado = '';
         cepStatusEl.textContent = 'Digite o CEP para preencher o endereço automaticamente.';
         formEl.reset();
 
         setTimeout(() => {
-            window.location.href = './index.html';
+            window.location.href = 'index.html';
         }, 800);
     } catch (err) {
         console.error('Erro inesperado no cadastro:', err);
