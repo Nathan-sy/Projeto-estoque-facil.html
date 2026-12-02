@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Painel ADM</title>
+    <link rel="stylesheet" href="../css/admin.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- INDICADOR DE CONEXÃO SUPABASE -->
+    <div id="conections-status"
+         class="db-status-badge"
+         data-status="checking"
+         role="status"
+         aria-live="polite"
+         title="Verificando conexão com o Supabase...">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="15" height="15"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="db-dot" aria-hidden="true"></span>
+        <span id="status-text">Conectando...</span>
+    </div>
+
+    <main class="admin-container">
+
+        <!-- CABEÇALHO -->
+        <header class="admin-header">
+            <div class="logo-area">
+                <div class="logo" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="36" height="36"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                        <path d="m3 8v9l9 5 9-5V8"/>
+                        <path d="M12 13v9"/>
+                        <path d="m7.5 5.5 9 5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>StockFlow</h1>
+                    <p>PAINEL ADMINISTRATIVO</p>
+                </div>
+            </div>
+
+        </header>
+
+        <div id="admin-feedback" class="feedback-msg" role="alert" aria-live="polite" hidden></div>
+
+        <!-- GRADE PRINCIPAL: PRODUTO + FORNECEDOR -->
+        <div class="forms-grid">
+
+            <!-- CARD: ADICIONAR / EDITAR PRODUTO -->
+            <section class="panel-card" aria-labelledby="produto-form-title">
+                <div class="panel-head">
+                    <h2 id="produto-form-title">Adicionar produto</h2>
+                    <p>Preencha os dados para salvar ou atualizar no estoque.</p>
+                </div>
+
+                <form id="product-form" class="stack-form">
+                    <input type="hidden" id="produto-id">
+
+                    <div class="input-group">
+                        <label for="produto-nome">Nome do produto</label>
+                        <input type="text" id="produto-nome" placeholder="Ex.: Teclado Mecânico" required>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="produto-preco">Preço (R$)</label>
+                            <input type="number" id="produto-preco" step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="produto-quantidade">Quantidade</label>
+                            <input type="number" id="produto-quantidade" min="0" step="1" placeholder="0" required>
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="produto-lote">Lote</label>
+                            <input type="text" id="produto-lote" placeholder="Ex.: LT-2026-01">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="produto-validade">Validade</label>
+                            <input type="date" id="produto-validade">
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="produto-fornecedor">Fornecedor</label>
+                            <select id="produto-fornecedor">
+                                <option value="">Sem fornecedor</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="produto-imagem">URL da foto (imagem)</label>
+                            <input type="url" id="produto-imagem" placeholder="https://exemplo.com/foto.jpg">
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" id="save-product-btn" class="primary-btn">
+                            Salvar produto
+                        </button>
+                        <button type="button" id="cancel-edit-btn" class="ghost-btn" hidden>
+                            Cancelar edição
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- CARD: CRUD DE FORNECEDOR -->
+            <section class="panel-card" aria-labelledby="fornecedor-form-title">
+                <div class="panel-head">
+                    <h2 id="fornecedor-form-title">Cadastrar fornecedor</h2>
+                    <p>Adicione ou edite os dados do fornecedor.</p>
+                </div>
+
+                <form id="supplier-form" class="stack-form">
+                    <input type="hidden" id="fornecedor-id">
+
+                    <div class="input-group">
+                        <label for="fornecedor-nome">Nome / Razão social</label>
+                        <input type="text" id="fornecedor-nome" placeholder="Ex.: Distribuidora Alfa" required>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="fornecedor-cnpj">CNPJ</label>
+                            <input type="text" id="fornecedor-cnpj" placeholder="00.000.000/0000-00" maxlength="18">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="fornecedor-fone">Telefone</label>
+                            <input type="tel" id="fornecedor-fone" placeholder="(00) 00000-0000" maxlength="15">
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="fornecedor-email">E-mail</label>
+                            <input type="email" id="fornecedor-email" placeholder="contato@fornecedor.com">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="fornecedor-cep">CEP</label>
+                            <input type="text" id="fornecedor-cep" placeholder="00000-000" maxlength="9" inputmode="numeric">
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="input-group">
+                            <label for="fornecedor-endereco">Endereço</label>
+                            <input type="text" id="fornecedor-endereco" placeholder="Rua, avenida, etc.">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="fornecedor-bairro">Bairro</label>
+                            <input type="text" id="fornecedor-bairro" placeholder="Bairro">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="fornecedor-numero">Número</label>
+                        <input type="text" id="fornecedor-numero" placeholder="Ex.: 120 ou S/N">
+                    </div>
+
+                    <div class="form-buttons compact-actions">
+                        <button type="submit" id="save-supplier-btn" class="primary-btn compact-btn">
+                            Cadastrar fornecedor
+                        </button>
+                        <button type="button" id="cancel-supplier-edit-btn" class="ghost-btn compact-btn" hidden>
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+
+        <!-- LISTAGEM DE PRODUTOS -->
+        <section class="panel-card list-section" aria-labelledby="lista-produtos-title">
+            <div class="list-toolbar">
+                <div>
+                    <h2 id="lista-produtos-title">Produtos cadastrados</h2>
+                    <p>Edite, remova ou confira o estoque atual.</p>
+                </div>
+
+                <div class="input-group filter-box">
+                    <label for="admin-search">Filtrar por nome ou lote</label>
+                    <input type="search" id="admin-search" placeholder="Buscar produto...">
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Produto</th>
+                            <th>Preço</th>
+                            <th>Qtd.</th>
+                            <th>Lote</th>
+                            <th>Validade</th>
+                            <th>Fornecedor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-tbody">
+                        <tr>
+                            <td colspan="8" class="empty-td">Carregando produtos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- LISTAGEM DE FORNECEDORES (CRUD) -->
+        <section class="panel-card list-section" aria-labelledby="lista-fornecedores-title">
+            <div class="list-toolbar">
+                <div>
+                    <h2 id="lista-fornecedores-title">Fornecedores cadastrados</h2>
+                    <p>Visualize, edite ou remova fornecedores.</p>
+                </div>
+
+                <div class="input-group filter-box">
+                    <label for="supplier-search">Filtrar fornecedor</label>
+                    <input type="search" id="supplier-search" placeholder="Nome, CNPJ ou e-mail...">
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CNPJ</th>
+                            <th>E-mail</th>
+                            <th>Telefone</th>
+                            <th>CEP / Endereço</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliers-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-td">Carregando fornecedores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            © 2026 StockFlow. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../javaScript/conectar.js"></script>
+    <script src="../javaScript/admin.js"></script>
+</body>
+</html>
